@@ -12,12 +12,17 @@
 <header><div class="logo">⚡ NEON RP</div><a href="index.html">← На главную</a></header>
 <main class="wrap">
 <div class="hero"><h1>Форум NEON RP</h1><div class="muted">Общайся, задавай вопросы и обсуждай жизнь проекта.</div></div>
-<div class="toolbar"><input id="search" placeholder="Поиск по темам..." oninput="render()" style="flex:1;min-width:180px;margin:0"><button class="btn" onclick="openForm()">＋ Создать тему</button></div>
+<div class="toolbar"><input id="search" placeholder="Поиск по темам..." oninput="render()" style="flex:1;min-width:180px;margin:0"><span id="authStatus" class="muted">Не вошли</span><button class="btn secondary" onclick="openAuth()">Войти / Регистрация</button><button class="btn" onclick="openForm()">＋ Создать тему</button></div>
 <div id="sections"></div>
 </main>
-<div class="modal" id="modal"><div class="panel"><h2>Новая тема</h2><label>Раздел</label><select id="category"><option>Новости проекта</option><option>Общий раздел</option><option>Вопросы и помощь</option><option>Жалобы</option><option>Предложения</option></select><label>Название темы</label><input id="topicTitle" maxlength="90" placeholder="Например: Ищу команду для игры"><label>Сообщение</label><textarea id="topicBody" rows="5" maxlength="1200" placeholder="Напиши своё сообщение..."></textarea><button class="btn" onclick="addTopic()">Опубликовать</button> <button class="btn secondary" onclick="closeForm()">Отмена</button><p class="muted" style="font-size:12px">Демо-режим: темы сохраняются только в этом браузере на этом устройстве.</p></div></div>
+<div class="modal" id="authModal"><div class="panel"><h2>Аккаунт NEON RP</h2><label>Email</label><input id="authEmail" type="email" placeholder="Твой email"><label>Пароль</label><input id="authPassword" type="password" placeholder="Минимум 6 символов"><button class="btn" onclick="signUp()">Регистрация</button> <button class="btn secondary" onclick="signIn()">Войти</button> <button class="btn secondary" onclick="signOut()">Выйти</button> <button class="btn secondary" onclick="closeAuth()">Закрыть</button><p class="muted" id="authMessage" style="font-size:12px">Для публикации тем нужно войти в аккаунт.</p></div></div><div class="modal" id="modal"><div class="panel"><h2>Новая тема</h2><label>Раздел</label><select id="category"><option>Новости проекта</option><option>Общий раздел</option><option>Вопросы и помощь</option><option>Жалобы</option><option>Предложения</option></select><label>Название темы</label><input id="topicTitle" maxlength="90" placeholder="Например: Ищу команду для игры"><label>Сообщение</label><textarea id="topicBody" rows="5" maxlength="1200" placeholder="Напиши своё сообщение..."></textarea><button class="btn" onclick="addTopic()">Опубликовать</button> <button class="btn secondary" onclick="closeForm()">Отмена</button><p class="muted" style="font-size:12px">Темы сохраняются в общей базе NEON RP.</p></div></div>
 <footer>© 2026 NEON RP · Форум проекта</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
+const SUPABASE_URL="https://akpazzqfkmnwevbuxynt.supabase.co";
+const SUPABASE_KEY="sb_publishable_yaA_YN8Muam0OcjcdGkSFw_na-sXH9O";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null;
 const defaults=[
 {category:"Новости проекта",title:"Добро пожаловать на форум NEON RP!",body:"Здесь будут публиковаться новости и важные объявления проекта.",author:"Администрация"},
 {category:"Общий раздел",title:"Знакомство игроков",body:"Расскажи о себе и познакомься с другими участниками.",author:"NEON"},
@@ -26,13 +31,21 @@ const defaults=[
 {category:"Предложения",title:"Предложения по улучшению проекта",body:"Поделись идеями, которые сделают NEON RP лучше.",author:"NEON"}
 ];
 const groups=["Новости проекта","Общий раздел","Вопросы и помощь","Жалобы","Предложения"];
-function getTopics(){try{return JSON.parse(localStorage.getItem("neonForumTopics"))||defaults}catch(e){return defaults}}
+let remoteTopics=[];
+function getTopics(){return remoteTopics.length?remoteTopics:defaults}
+async function loadTopics(){const {data,error}=await db.from("posts").select("*").order("created_at",{ascending:false});if(error){console.error(error);return}remoteTopics=(data||[]).map(p=>({category:p.category||"Общий раздел",title:p.title,body:p.content,author:p.username||"Игрок"}));render()}
+async function refreshAuth(){const {data}=await db.auth.getSession();currentUser=data.session?.user||null;document.getElementById("authStatus").textContent=currentUser?(currentUser.email||"Вошли"):"Не вошли"}
+function openAuth(){document.getElementById("authModal").style.display="flex"}
+function closeAuth(){document.getElementById("authModal").style.display="none"}
+async function signUp(){const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;const {error}=await db.auth.signUp({email,password});document.getElementById("authMessage").textContent=error?error.message:"Регистрация отправлена. Если потребуется, подтверди email." ;await refreshAuth()}
+async function signIn(){const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;const {error}=await db.auth.signInWithPassword({email,password});document.getElementById("authMessage").textContent=error?error.message:"Успешный вход!";await refreshAuth();if(currentUser)closeAuth()}
+async function signOut(){await db.auth.signOut();await refreshAuth();document.getElementById("authMessage").textContent="Ты вышел из аккаунта."}
 function render(){const q=document.getElementById("search").value.toLowerCase();const data=getTopics();document.getElementById("sections").innerHTML=groups.map(g=>{const rows=data.filter(t=>t.category===g&&(t.title+" "+t.body).toLowerCase().includes(q));return '<section class="section"><h2>'+g+'</h2>'+(rows.length?rows.map(t=>'<div class="topic"><div><h3>'+escapeHtml(t.title)+'</h3><p>'+escapeHtml(t.body.slice(0,115))+(t.body.length>115?'…':'')+' · '+escapeHtml(t.author||"Игрок")+'</p></div><div class="count">Тема</div></div>').join(""):'<div class="empty">Пока нет тем. Будь первым!</div>')+'</section>'}).join("")}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function openForm(){document.getElementById("modal").style.display="flex"}
 function closeForm(){document.getElementById("modal").style.display="none"}
-function addTopic(){const title=document.getElementById("topicTitle").value.trim(),body=document.getElementById("topicBody").value.trim(),category=document.getElementById("category").value;if(title.length<4||body.length<5){alert("Заполни название и сообщение.");return}const data=getTopics();data.unshift({category,title,body,author:"Гость"});try{localStorage.setItem("neonForumTopics",JSON.stringify(data));document.getElementById("topicTitle").value="";document.getElementById("topicBody").value="";closeForm();render()}catch(e){alert("Не удалось сохранить тему в браузере.")}}
-render();
+async function addTopic(){const title=document.getElementById("topicTitle").value.trim(),body=document.getElementById("topicBody").value.trim(),category=document.getElementById("category").value;if(title.length<4||body.length<5){alert("Заполни название и сообщение.");return}if(!currentUser){alert("Сначала войди или зарегистрируйся.");openAuth();return}const username=currentUser.email?.split("@")[0]||"Игрок";const {error}=await db.from("posts").insert({user_id:currentUser.id,username,title,content:body,category});if(error){alert("Ошибка публикации: "+error.message);return}document.getElementById("topicTitle").value="";document.getElementById("topicBody").value="";closeForm();await loadTopics()}
+refreshAuth();loadTopics();
 </script>
 </body>
 </html>
