@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEON RP — Играй по-своему</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b13;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#101522;border-bottom:1px solid #252b40;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#00eaff}
+nav a{color:white;text-decoration:none;margin-left:12px;font-size:13px}
+.hero{text-align:center;padding:65px 18px;background:radial-gradient(ellipse,#142e49,#090b13 70%)}
+.hero h1{font-size:43px;margin:10px;color:#00eaff}
+.hero p{color:#aab5c9}
+.btn{background:#00d9ee;color:#071019;border:0;border-radius:8px;padding:14px 22px;font-weight:bold;margin:8px;cursor:pointer}
+.btn2{background:#202b40;color:white}
+.stats{display:flex;justify-content:center;gap:35px;padding:25px 5px;text-align:center}
+.stats strong{display:block;color:#00eaff;font-size:23px}
+section{padding:25px 18px}
+h2{color:#00eaff}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#141c2c;padding:20px;border:1px solid #29364e;border-radius:12px}
+.card h3{margin-top:5px}
+.card p{color:#aab5c9;font-size:14px}
+footer{text-align:center;padding:25px;color:#8792a8}
+.modal{display:none;position:fixed;inset:0;background:#000c;align-items:center;justify-content:center;padding:20px}
+.modalbox{background:#151e30;padding:25px;border-radius:14px;width:100%;max-width:350px}
+input{width:100%;padding:13px;margin:8px 0;background:#090e19;border:1px solid #39465e;color:white;border-radius:7px}
+@media(max-width:400px){.hero h1{font-size:34px}.cards{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">⚡ NEON RP</div>
+<nav>
+<a href="#home">Главная</a>
+<a href="#features">Возможности</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<p>НОВАЯ ЭРА ROLEPLAY</p>
+<h1>NEON ROLEPLAY</h1>
+<p>Твоя жизнь. Твои правила. Твоя история.</p>
+<button class="btn" onclick="openModal()">Начать играть</button>
+<button class="btn btn2" onclick="document.querySelector('#features').scrollIntoView()">Подробнее</button>
+</div>
+
+<div class="stats">
+<div><strong>NEON</strong><small>Наш проект</small></div>
+<div><strong>24/7</strong><small>Мир RP</small></div>
+<div><strong>∞</strong><small>Возможности</small></div>
+</div>
+
+<section id="features">
+<h2>Возможности проекта</h2>
+<div class="cards">
+<div class="card"><h3>🚘 Автомобили</h3><p>Покупай машины и создавай коллекцию.</p></div>
+<div class="card"><h3>🏢 Бизнес</h3><p>Создавай собственную империю.</p></div>
+<div class="card"><h3>👮 Фракции</h3><p>Вступай в организации и развивайся.</p></div>
+<div class="card"><h3>💰 Экономика</h3><p>Зарабатывай деньги и богатей.</p></div>
+</div>
+</section>
+
+<section>
+<h2>Добро пожаловать в NEON RP!</h2>
+<p style="color:#aab5c9">Создай своего персонажа и начни собственную историю.</p>
+<button class="btn" onclick="openModal()">Регистрация</button>
+</section>
+
+<div class="modal" id="modal">
+<div class="modalbox">
+<h2>Регистрация</h2>
+<input id="login" placeholder="Твой никнейм">
+<input id="password" type="password" placeholder="Пароль">
+<button class="btn" onclick="register()">Продолжить</button>
+<button class="btn btn2" onclick="closeModal()">Закрыть</button>
+<p id="message"></p>
+</div>
+</div>
+
+<footer>© 2026 NEON RP. Все права защищены.</footer>
+
+<script>
+function openModal(){document.getElementById('modal').style.display='flex'}
+function closeModal(){document.getElementById('modal').style.display='none'}
+function register(){
+let n=document.getElementById('login').value.trim();
+let p=document.getElementById('password').value;
+if(n.length<3||p.length<6){
+document.getElementById('message').textContent='Ник от 3 символов, пароль от 6.';
+return;
+}
+document.getElementById('message').textContent='Демо-форма готова! Подключим настоящую регистрацию на следующем этапе.';
+}
+</script>
+</body>
+</html>
