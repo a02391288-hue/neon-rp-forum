@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Форум — NEON RP</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#090c14;color:#f4f7ff;font-family:Arial,sans-serif}header{background:#111827;border-bottom:1px solid #29344a;padding:17px 20px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.logo{font-size:24px;font-weight:800;color:#00e5f5}a{color:#00e5f5;text-decoration:none}.wrap{max-width:950px;margin:auto;padding:24px 16px}.hero{padding:26px 22px;background:linear-gradient(120deg,#132b42,#111827);border:1px solid #293b55;border-radius:16px;margin-bottom:22px}.hero h1{margin:0 0 8px;font-size:30px}.muted{color:#aab6ca}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.btn{border:0;border-radius:9px;padding:12px 16px;background:#00d9eb;color:#06121b;font-weight:bold;cursor:pointer}.btn.secondary{background:#202b40;color:#fff;border:1px solid #35435d}input,textarea,select{width:100%;padding:12px;background:#0c1320;color:white;border:1px solid #34435d;border-radius:8px;margin:6px 0 12px;font:inherit}.section{background:#121b2b;border:1px solid #29364e;border-radius:13px;margin:12px 0;overflow:hidden}.section h2{font-size:18px;margin:0;padding:16px 18px;color:#00e5f5;border-bottom:1px solid #29364e}.topic{padding:15px 18px;border-bottom:1px solid #263249;display:flex;justify-content:space-between;gap:15px;align-items:center}.topic:last-child{border-bottom:0}.topic h3{margin:0 0 6px;font-size:16px}.topic p{margin:0;font-size:13px;color:#aab6ca}.count{white-space:nowrap;color:#00e5f5;font-size:13px}.modal{display:none;position:fixed;inset:0;background:#000c;padding:18px;align-items:center;justify-content:center}.panel{width:100%;max-width:480px;background:#141e30;border:1px solid #35445e;border-radius:14px;padding:20px}.panel h2{margin-top:0;color:#00e5f5}.empty{padding:22px;text-align:center;color:#aab6ca}footer{text-align:center;color:#8491a8;padding:25px}@media(max-width:520px){.hero h1{font-size:25px}.topic{align-items:flex-start}.count{font-size:12px}}
+</style>
+</head>
+<body>
+<header><div class="logo">⚡ NEON RP</div><a href="index.html">← На главную</a></header>
+<main class="wrap">
+<div class="hero"><h1>Форум NEON RP</h1><div class="muted">Общайся, задавай вопросы и обсуждай жизнь проекта.</div></div>
+<div class="toolbar"><input id="search" placeholder="Поиск по темам..." oninput="render()" style="flex:1;min-width:180px;margin:0"><button class="btn" onclick="openForm()">＋ Создать тему</button></div>
+<div id="sections"></div>
+</main>
+<div class="modal" id="modal"><div class="panel"><h2>Новая тема</h2><label>Раздел</label><select id="category"><option>Новости проекта</option><option>Общий раздел</option><option>Вопросы и помощь</option><option>Жалобы</option><option>Предложения</option></select><label>Название темы</label><input id="topicTitle" maxlength="90" placeholder="Например: Ищу команду для игры"><label>Сообщение</label><textarea id="topicBody" rows="5" maxlength="1200" placeholder="Напиши своё сообщение..."></textarea><button class="btn" onclick="addTopic()">Опубликовать</button> <button class="btn secondary" onclick="closeForm()">Отмена</button><p class="muted" style="font-size:12px">Демо-режим: темы сохраняются только в этом браузере на этом устройстве.</p></div></div>
+<footer>© 2026 NEON RP · Форум проекта</footer>
+<script>
+const defaults=[
+{category:"Новости проекта",title:"Добро пожаловать на форум NEON RP!",body:"Здесь будут публиковаться новости и важные объявления проекта.",author:"Администрация"},
+{category:"Общий раздел",title:"Знакомство игроков",body:"Расскажи о себе и познакомься с другими участниками.",author:"NEON"},
+{category:"Вопросы и помощь",title:"Задавай вопросы здесь",body:"Если нужна помощь, создай тему и опиши свой вопрос.",author:"NEON"},
+{category:"Жалобы",title:"Как подать жалобу?",body:"Опиши ситуацию, укажи ник игрока и приложи доказательства (если есть).",author:"Модерация"},
+{category:"Предложения",title:"Предложения по улучшению проекта",body:"Поделись идеями, которые сделают NEON RP лучше.",author:"NEON"}
+];
+const groups=["Новости проекта","Общий раздел","Вопросы и помощь","Жалобы","Предложения"];
+function getTopics(){try{return JSON.parse(localStorage.getItem("neonForumTopics"))||defaults}catch(e){return defaults}}
+function render(){const q=document.getElementById("search").value.toLowerCase();const data=getTopics();document.getElementById("sections").innerHTML=groups.map(g=>{const rows=data.filter(t=>t.category===g&&(t.title+" "+t.body).toLowerCase().includes(q));return '<section class="section"><h2>'+g+'</h2>'+(rows.length?rows.map(t=>'<div class="topic"><div><h3>'+escapeHtml(t.title)+'</h3><p>'+escapeHtml(t.body.slice(0,115))+(t.body.length>115?'…':'')+' · '+escapeHtml(t.author||"Игрок")+'</p></div><div class="count">Тема</div></div>').join(""):'<div class="empty">Пока нет тем. Будь первым!</div>')+'</section>'}).join("")}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function openForm(){document.getElementById("modal").style.display="flex"}
+function closeForm(){document.getElementById("modal").style.display="none"}
+function addTopic(){const title=document.getElementById("topicTitle").value.trim(),body=document.getElementById("topicBody").value.trim(),category=document.getElementById("category").value;if(title.length<4||body.length<5){alert("Заполни название и сообщение.");return}const data=getTopics();data.unshift({category,title,body,author:"Гость"});try{localStorage.setItem("neonForumTopics",JSON.stringify(data));document.getElementById("topicTitle").value="";document.getElementById("topicBody").value="";closeForm();render()}catch(e){alert("Не удалось сохранить тему в браузере.")}}
+render();
+</script>
+</body>
+</html>
